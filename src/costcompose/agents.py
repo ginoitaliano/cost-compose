@@ -86,6 +86,12 @@ class Runtime:
         use_cache = self.cache is not None and not (
             self.cfg.caching.first_step_only and loop_step > 0
         )
+        limit = self.cfg.caching.max_key_tokens
+        if use_cache and limit is not None and approx_tokens(
+            self.cache.key_text(agent, local_input, pipeline_context)
+        ) > limit:
+            use_cache = False
+            self.trace.cache_oversize_skipped += 1
         refused = False
         if use_cache:
             before = self.cache.stats.entity_guard_refusals[agent]

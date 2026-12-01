@@ -134,6 +134,29 @@ These pilot tasks came from the evaluation suite. Of its 18 GAIA tasks, 8 were s
 - The main stream was relaunched from scratch at 19:31 UTC from the same commit, one process
   per part, detached from the terminal. Process checks now use `pgrep -fc "costcompose -v run"`.
 
-## Next
+## 2026-11-26 to 2026-12-01. Evaluation run: errors, retries and deviations
 
-- Commit the preregistration, then run both evaluation streams once.
+- Main stream: 7 of 5,400 task runs errored on the first attempt. 6 failed at the embedding
+  model's input limit (3 `cache_route`, 3 `composed`): the naive cache embeds an agent's whole
+  input, and under routing longer Haiku and Llama transcripts exceeded the 8,192 tokens
+  `text-embedding-3-small` accepts. 1 `single_agent_route` run hit a rate limit. After the one
+  preregistered retry, 5 still error (2 `cache_route` and 2 `composed` at the embedding limit,
+  1 `single_agent_route` at a model's context window) and are scored as failures. Every success
+  rate is unchanged by the retry; C3 moved from +2.3 to +2.1 pp.
+- Reuse stream: the OpenAI account ran out of credit. 1,459 of 3,240 task runs errored with
+  "no credits remaining" and were retried once. On that retry the account ran out again, and
+  104 `cache_route_structured` runs errored the same way.
+- Deviation: those 104 runs were retried a second time, beyond the one retry the
+  preregistration allows. The errors came from the account, not the method, and scoring them
+  as failures would have lowered one configuration's success by up to 29% of its runs. The
+  first-retry errors remain in `runs.errors.jsonl`, so the strictly preregistered version can
+  be rebuilt from it.
+- Deviation: Anthropic retired Claude Sonnet 4.5 on 2026-11-30, during the reuse stream's
+  retry. The preflight check failed on it, so the remaining runs used `--skip-preflight`; the
+  ladder was not changed. In the main stream the router sent requests to Sonnet in 3 of 2,160
+  routed task runs. 1 reuse run failed for this reason and is scored as a failure.
+  `sonnet_only` and the top rung can no longer be rerun as specified.
+- Final errors scored as failures: main stream 5 of 5,400, reuse stream 5 of 3,240 (4 at the
+  embedding limit, 1 routed to Sonnet).
+- Changed after the run, for the released code only: `caching.max_key_tokens` (default
+  `null`, which keeps the reported behaviour) skips the cache for keys over a token limit.
