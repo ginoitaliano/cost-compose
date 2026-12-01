@@ -14,6 +14,7 @@ results/*
 !results/.gitkeep
 # GAIA asks that its data not be republished in crawlable form
 data/tasks/gaia*.jsonl
+data/tasks/gaia*.json
 # Built from MuSiQue at setup time (CC BY 4.0); fetched, not committed
 data/tasks/musique*.jsonl
 data/tasks/musique*.json
@@ -26,3 +27,5 @@ data/tasks/suite.jsonl
 data/tasks/suite_reuse.jsonl
 .DS_Store
 .ipynb_checkpoints/
+# Run logs (written by the run commands in the README)
+logs/
