@@ -198,3 +198,27 @@ def test_report_leads_with_the_confirmatory_tests():
     assert all("p_holm" in r for r in summary["hypotheses"]["confirmatory"])
     assert md.index("## Confirmatory tests") < md.index("## Paired comparisons")
     assert "Input tokens / task" in md
+
+
+def test_max_key_tokens_defaults_off():
+    for name in ("cache_only", "composed", "cache_route", "cache_only_guarded"):
+        assert cfg(name).caching.max_key_tokens is None
+
+
+def test_max_key_tokens_skips_the_cache_for_long_keys():
+    rt = _rt("cache_only", [_text("FINAL ANSWER: a"), _text("FINAL ANSWER: b")], max_key_tokens=50)
+    long_state = {"question": "Q " + "x" * 1000, "subtasks": ["s"], "outputs": ["x"]}
+    for _ in range(2):
+        aggregate_node(rt, dict(long_state))
+    s = rt.trace.summary()
+    assert s["cache_lookups"] == 0 and s["cache_hits"] == 0
+    assert s["cache_oversize_skipped"] == 2
+    assert rt.llm.calls == 2  # both requests went to the model
+
+
+def test_max_key_tokens_leaves_short_keys_cached():
+    rt = _rt("cache_only", [_text("FINAL ANSWER: a")], max_key_tokens=10_000)
+    for _ in range(2):
+        aggregate_node(rt, {"question": "Short?", "subtasks": ["s"], "outputs": ["x"]})
+    s = rt.trace.summary()
+    assert s["cache_hits"] == 1 and s["cache_oversize_skipped"] == 0

@@ -45,6 +45,10 @@ class CachingConfig:
     key: str = "text"
     # True: cache each subtask's resolved answer; a hit skips the subtask's retrieval and reasoning.
     subtask_cache: bool = False
+    # Skip the cache for a request whose key text is estimated (4 characters per token) to exceed
+    # this many tokens. null = no limit, as in the reported runs, where a key longer than the
+    # embedder accepts (8,192 tokens for text-embedding-3-small) makes the request fail.
+    max_key_tokens: int | None = None
     backend: str = "memory"  # "memory" | "redis"
     redis_url: str = "redis://localhost:6379/0"
 
@@ -193,6 +197,8 @@ def validate(cfg: ExperimentConfig) -> None:
         raise ValueError("caching.subtask_cache needs mode: multi_agent (it caches subtasks)")
     if not 0.0 < cfg.caching.threshold <= 1.0:
         raise ValueError("caching.threshold must be in (0, 1]")
+    if cfg.caching.max_key_tokens is not None and cfg.caching.max_key_tokens < 1:
+        raise ValueError("caching.max_key_tokens must be a positive integer or null")
     if cfg.routing.enabled:
         if not cfg.routing.ladder:
             raise ValueError("routing.enabled requires a non-empty routing.ladder")
