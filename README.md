@@ -246,7 +246,7 @@ src/costcompose/
 configs/          Table 1 configurations and ablations
 data/             sample corpus and tasks (GAIA and MuSiQue are fetched, never committed)
 scripts/          vLLM server, GAIA subset builder and filter
-paper/            the paper and a section-to-code map
+paper/            the paper (PDF and .docx) and a section-to-code map
 ```
 
 ## Implementation notes
