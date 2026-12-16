@@ -1,6 +1,6 @@
 # Paper
 
-`Altarouti_WiML_NeurIPS2026.docx`: Composing Cost-Reduction Techniques in Multi-Agent LLM Systems: A Practitioner's Empirical Study. NeurIPS 2026 Workshop on Women in Machine Learning (WiML).
+`Altarouti_WiML_NeurIPS2026.pdf` (submitted version) and `Altarouti_WiML_NeurIPS2026.docx` (source): Composing Cost-Reduction Techniques in Multi-Agent LLM Systems: A Practitioner's Empirical Study. NeurIPS 2026 Workshop on Women in Machine Learning (WiML).
 
 ## Where the paper maps to code
 
